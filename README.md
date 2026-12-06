@@ -74,6 +74,20 @@ make
 
 This creates the HTTPS certificate if it is missing, then builds and starts every container (`docker compose up -d --build`). The database migrations run automatically.
 
+### Running on a 1337 machine (ports 8080 / 8443)
+
+The school machines run Docker **rootless**, which can't open ports below 1024. `make up` then fails with `cannot expose privileged port 80`. Use ports 8080 and 8443 instead: in `.env`, set
+
+```bash
+HTTP_PORT=8080
+HTTPS_PORT=8443
+AUTH_URL=https://localhost:8443
+DASHBOARD_AUTH_URL=https://dashboard.localhost:8443
+DJANGO_PUBLIC_MEDIA_BASE_URL=https://localhost:8443
+```
+
+then `make up` and open `https://localhost:8443` and `https://dashboard.localhost:8443` (Grafana: `https://localhost:8443/grafana/`). `DJANGO_CSRF_TRUSTED_ORIGINS` from `.env.example` already includes the `:8443` origins. For 42 sign-in, also add `https://localhost:8443/api/auth/callback/42-school` and `https://dashboard.localhost:8443/api/auth/callback/42-school` to the redirect URIs of the 42 application.
+
 ### 3. Open the applications
 
 | URL | What |
